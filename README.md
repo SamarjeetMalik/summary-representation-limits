@@ -38,7 +38,7 @@ Every result file the manuscript quotes is in this repository. Without downloadi
 tables and the number macros can be regenerated from them:
 
     cd analysis
-    for s in make_tables.py make_tables_extra.py make_tables_compact.py make_tables_render.py              make_tables_journal.py make_tables_tmlr.py make_tables_epjc.py dedupe_values.py; do
+    for s in make_tables.py make_tables_extra.py make_tables_compact.py make_tables_render.py              make_tables_journal.py make_tables_tmlr.py make_tables_epjc.py highlight_tables_epjc.py dedupe_values.py; do
         python $s
     done
 

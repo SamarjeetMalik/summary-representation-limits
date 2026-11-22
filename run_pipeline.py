@@ -202,7 +202,7 @@ def tables():
     banner('TABLES + prose macros from results.json')
     for s in ('make_tables.py', 'make_tables_extra.py', 'make_tables_compact.py',
               'make_tables_render.py', 'make_tables_journal.py', 'make_tables_tmlr.py',
-              'make_tables_epjc.py', 'dedupe_values.py'):
+              'make_tables_epjc.py', 'highlight_tables_epjc.py', 'dedupe_values.py'):
         run(s, ANA)
 
 
