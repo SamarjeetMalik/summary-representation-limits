@@ -212,6 +212,7 @@ def figures():
     run('make_figures_extra.py', FIG)
     run('make_figures_review.py', FIG)
     run('make_figures_epjc.py', FIG)
+    run('make_figures_epjc_v5.py', FIG)
 
 
 def verify():
