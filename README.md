@@ -12,9 +12,12 @@ Bottleneck: Auditing Predictive Limits in Scientific Machine Learning"). Every n
 ## Data
 
 * GRAPES-3 simulation (`data/feature_24.6_5.0.root`, `data/feature_24.6_4.8.root`) and the
-  archived prediction table (`data/grapes3_ml_results.csv`): provided in the supplementary
-  material of the submission, with the collaboration's permission. Place the three files in `data/`;
-  `run_pipeline.py --check` verifies them against `SHA256SUMS.txt`.
+  archived prediction table (`data/grapes3_ml_results.csv`): **not distributed.** The files were
+  made available to the authors for research use and may not be redistributed, so they are not in
+  this repository or any public archive. Requests for access should go to the GRAPES-3
+  Collaboration. If you have the files, place them in `data/`; `run_pipeline.py --check` verifies
+  them against `SHA256SUMS.txt`. Every GRAPES-3 table and number can still be regenerated from the
+  stored results files without the data (see below).
 * KASCADE simulation: public from the KASCADE Cosmic-ray Data Centre, https://kcdc.iap.kit.edu/
   (Simulations > QGSjet-II-04 > KASCADE, "download All"). Unzip into `data/kcdc/` and run
   `python analysis/kcdc/convert_kcdc.py` and `python analysis/kcdc/extract_stations.py`.
