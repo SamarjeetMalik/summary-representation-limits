@@ -130,7 +130,8 @@ def compute():
                    ('run_tmlr_checks.py', 'run_tmlr_checks (~1 min)'),
                    ('run_render_seeds.py', 'run_render_seeds (4 seeds x 2 scripts, torch)'),
                    ('run_synthetic.py', 'run_synthetic (~10 min, torch)'),
-                   ('run_synthetic_cls.py', 'run_synthetic_cls (~15 min, torch)')):
+                   ('run_synthetic_cls.py', 'run_synthetic_cls (~15 min, torch)'),
+                   ('run_toy_floor.py', 'run_toy_floor (~10 min; toy figure and worked example)')):
         run(s, ANA, lbl)
     # KCDC arm: needs data/kcdc/kcdc_kascade_qgs4.npz (public KCDC download + convert_kcdc.py)
     # shower-disjoint cross-fit: five fold runs of the networks, then the tabular cross-fit
@@ -212,7 +213,7 @@ def figures():
     run('make_figures_extra.py', FIG)
     run('make_figures_review.py', FIG)
     run('make_figures_epjc.py', FIG)
-    run('make_figures_epjc_v6.py', FIG)
+    run('make_figures_epjc_v7.py', FIG)
 
 
 def verify():
