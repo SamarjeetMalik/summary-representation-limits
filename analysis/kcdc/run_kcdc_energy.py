@@ -22,6 +22,7 @@ from sklearn.preprocessing import StandardScaler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # KCDC_GEN: unset = QGSJET-II-04; 'epos' = EPOS-LHC; 'sibyll' = SIBYLL-2.3d (same release, same cuts).
+# 'comb' = the KASCADE-Grande COMBINED reconstruction, QGSJET-II-04 (convert_kcdc_comb.py; B4 of PREREG_v3.md).
 GEN = os.environ.get('KCDC_GEN', '')
 NPZ = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'data', 'kcdc', 'kcdc_kascade_%s.npz' % (GEN or 'qgs4'))
 OUT = os.path.join(HERE, 'kcdc_energy_results%s.json' % ('_' + GEN if GEN else ''))
@@ -39,7 +40,9 @@ MODELS = {'Ridge': lambda: make_pipeline(StandardScaler(), Ridge(alpha=1.0)), 'G
           'MLP': lambda: make_pipeline(StandardScaler(), MLPRegressor(hidden_layer_sizes=(64, 64), max_iter=120,
                                                                       random_state=42, early_stopping=True))}
 out = {}
-for lo in (14, 15, 16, 17):
+# DECADES (lower edges, log10 E/eV): unset = all four; the COMBINED set (KCDC_GEN=comb) starts at 1e15 eV.
+DECADES = tuple(int(v) for v in os.environ.get('DECADES', '14,15,16,17').split(','))
+for lo in DECADES:
     pool = np.where(ok & (D['TrEP'] >= lo) & (D['TrEP'] < lo + 1))[0]
     ids = np.sort(rng.choice(pool, min(NMAX, len(pool)), replace=False))
     c = lambda k: D[k][ids].astype(float)
