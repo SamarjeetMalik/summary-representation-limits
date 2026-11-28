@@ -35,7 +35,17 @@ for k in d:
     if k != 'TrPP':
         d[k] = d[k].astype(np.float32)
 
-# alignment checks: reconstructed and true quantities of the SAME event must agree closely
+# alignment checks. Consecutive rows are copies of the same shower, so a one-row shift would still leave
+# corr(Ne, TrNe) near 0.86; the decisive checks are one primary per block and the shower core, which
+# differs between the ten placements of a shower.
+for a_, b_ in zip(starts, np.r_[starts[1:], n]):
+    assert len(np.unique(d['TrPP'][a_:b_])) == 1, 'a row_map block holds more than one primary'
+tc = f['trmc'].arrays(['TrXc', 'TrYc'], library='np')
+rx = np.corrcoef(d['Xc'], tc['TrXc'])[0, 1]; ry = np.corrcoef(d['Yc'], tc['TrYc'])[0, 1]
+med = float(np.median(np.hypot(d['Xc'] - tc['TrXc'], d['Yc'] - tc['TrYc'])))
+print('core: corr(Xc, TrXc) = %.3f, corr(Yc, TrYc) = %.3f, median offset %.1f m' % (rx, ry, med))
+assert rx > 0.95 and ry > 0.95 and med < 20, 'comb and trmc cores disagree: rows misaligned'
+# reconstructed and true sizes and energy of the SAME event must also agree
 for a, b in (('Ne', 'TrNe'), ('Nmu', 'TrNm'), ('E', 'TrEP')):
     r = np.corrcoef(d[a], d[b])[0, 1]
     print('corr(%s, %s) = %.3f' % (a, b, r))
