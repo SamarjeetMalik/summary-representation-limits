@@ -162,3 +162,15 @@ The pipeline groups events into showers by (TrEP, TrPP). Because TrEP is single 
 showers share a key. On KASCADE 10^14–10^15 eV (the most affected decade) and on COMBINED, the
 per-decade audit is rerun with the key (TrEP, TrPP, TrNe, TrNm), and the change in the floor estimate
 and in boosting's excess is reported. The paper's numbers are not replaced by this run.
+
+### B4 extension: EPOS-LHC and SIBYLL-2.3d COMBINED
+
+Written 28 Nov 2026 after converting and counting the two files (SHA-256 in
+`data/kcdc/grande/SOURCE_SHA256.txt`) and before any model is trained on them. Each model's COMBINED set
+shares 93.6% of its showers with that model's KASCADE set and none with the QGSJET-II-04 COMBINED set.
+10^16–10^17 eV holds about 11,000 distinct showers per model (QGSJET-II-04: 24,111).
+
+Same protocol, same criteria R1–R3 and R1s as above, applied to each model separately
+(`KCDC_GEN=comb_epos` / `comb_sibyll`, `DECADES=15,16,17`; sensitivity scan for 15-16 and 16-17).
+Each criterion is reported per model as met or not met; a failure on one model is reported, not
+averaged away. 10^17–10^18 eV is run and not interpreted.
