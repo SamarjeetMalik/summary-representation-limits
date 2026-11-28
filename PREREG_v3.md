@@ -47,3 +47,31 @@ that is a finding about the estimator, not a reason to change the procedure afte
 
 **Not allowed after seeing results:** changing the families, the gate, the pooling, or the quantile
 that defines κ. Any further variant is reported as exploratory.
+
+## B2. All four encoders on all three models, both windows, five seeds
+
+**Question.** Do the four station encoders (small CNN, residual network, station transformer, graph
+network) close about the same share of the oracle gap on every interaction model and in both energy
+windows, and can differences between them be told apart from seed noise?
+
+**Runs** (`analysis/kcdc/run_kcdc_cnn.py` with `OUTTAG=b2 SEEDS=42,43,44,45,46`, Slurm on debayanlab,
+one GPU per job): ENCODER ∈ {small, resnet, settx, gnn} × KCDC_GEN ∈ {qgs4, epos, sibyll} × window
+lgE ∈ {[5,6], [6,7]} = 24 jobs, each training image-only and residual models for five seeds. All 24
+use one script version; earlier 2–3-seed results are not mixed in.
+
+**Quantities.** For each job, the residual model's share of the oracle variance gap per seed,
+(σ²_nine − σ²_enc)/(σ²_nine − σ²_oracle), with σ_nine and σ_oracle from the same sample as in the
+paper's station table; its mean and standard deviation over the five seeds.
+
+**Pre-registered statements and gates.**
+
+1. *Encoders are distinguishable* for a pair (same model, same window) only if their mean shares differ
+   by more than 2·sqrt(sd₁²/5 + sd₂²/5). Otherwise the paper says the two are indistinguishable.
+2. *"About a tenth" survives* if the five-seed mean share of every encoder lies within 5–15% on every
+   model and window. If any lies outside, the paper reports the range actually found and drops
+   "about a tenth" as a summary.
+3. *The graph network's advantage* (currently about one point on two models) is reported as real only
+   if statement 1 holds for gnn against small on at least four of the six model × window cells.
+
+Failures are reported. No encoder, seed or window is dropped after seeing results; a job that crashes
+is rerun once with the same settings, and a second crash is reported as missing.

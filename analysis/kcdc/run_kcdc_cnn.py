@@ -47,9 +47,16 @@ LGE = os.environ.get('KCDC_LGE', '')                  # window of true log10(E/G
 SUF = ('_' + GEN if GEN else '') + ('_e' + LGE.replace('-', '') if LGE else '')
 LO_, HI_ = (float(v) for v in (LGE or '5-6').split('-'))
 OUT = os.path.join(HERE, ('kcdc_cnn_results%s.json' % SUF) if ENCODER == 'small' else 'kcdc_cnn_%s_results%s.json' % (ENCODER, SUF))
+# B2 of PREREG_v3.md: OUTTAG writes to a separate file so earlier results are never overwritten
+OUTTAG = os.environ.get('OUTTAG', '')
+if OUTTAG:
+    OUT = os.path.join(HERE, 'b2', 'kcdc_%s_%s%s.json' % (OUTTAG, ENCODER, SUF or '_qgs4'))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 EPOCHS, BS, NB = int(os.environ.get('EPOCHS', '20')), 512, 1000
 SEEDS = (42, 43, 44) if ENCODER == 'small' else (42, 43)
+if os.environ.get('SEEDS'):                            # B2: e.g. SEEDS=42,43,44,45,46
+    SEEDS = tuple(int(v) for v in os.environ['SEEDS'].split(','))
 torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '8')))
 
 F = dict(np.load(os.path.join(DATA, 'kcdc_station_features%s.npz' % SUF)))
