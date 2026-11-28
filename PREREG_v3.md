@@ -110,3 +110,40 @@ counts until that is found and fixed.
 
 Either side of the bands is reported. Neither the bands nor the model are changed after seeing
 results; any other model tried afterwards is reported as exploratory.
+
+## B4 (revised). The audit on the KASCADE-Grande COMBINED reconstruction, 10^15–10^17 eV
+
+Written 28 Nov 2026, after counting showers per decade in the downloaded files and before any model
+is trained on them. **Why B4 changed:** the public KCDC COMBINED simulation (QGSJET-II-04) holds only
+2,487 distinct showers in 10^17–10^18 eV (plus 142 in the high-energy extension), fewer than the
+KASCADE decade the paper already declines to interpret (4,064). The original B4 (above 10^17 eV) is
+therefore not feasible with public simulations. The revised B4 asks whether the paper's findings
+hold for a second, independent reconstruction (KASCADE + Grande combined, larger array) at
+10^15–10^17 eV. It is independent in detector and reconstruction, not in simulation: the CORSIKA
+showers are the same set.
+
+**Data.** `COMBINED_Sim_qgs-4_5prim1.root` (KCDC, SHA-256 in `data/kcdc/grande/SOURCE_SHA256.txt`),
+trees `comb` and `trmc` joined through `row_map`; converted by `analysis/kcdc/convert_kcdc_comb.py`.
+The high-energy extension file is not used.
+
+**Protocol.** Identical to `run_kcdc_energy.py` (run with `KCDC_GEN=comb`): up to 300,000 events per
+decade drawn uniformly, 75/25 split by shower, the nine features built from the COMBINED
+reconstruction (Ne, Nmu, Age, zenith, core), ridge/boosting/MLP, the Gamma-test floor estimate with
+shower bootstrap, the oracle with true particle numbers, the ladder, and KCDC's COMBINED energy
+estimate `E` raw and calibrated. Known-noise control first; a failed control stops the run.
+
+**Decades.** 10^15–10^16 and 10^16–10^17 eV are interpreted. 10^17–10^18 eV is run and reported but
+not interpreted.
+
+**Replication criteria (each reported as replicated / not replicated).**
+
+- R1, plateau: gradient boosting's excess over the floor estimate is within ±2.2% in 10^15–10^16 eV
+  and within ±5% in 10^16–10^17 eV.
+- R2, reconstruction share falls with energy: the oracle share of error variance is lower in
+  10^16–10^17 eV than in 10^15–10^16 eV.
+- R3, a learner beats the fixed formula: the calibrated COMBINED estimate `E` has a larger σ than
+  gradient boosting on the nine features, in both decades.
+
+Absolute numbers are not expected to match KASCADE's (different array, different reconstruction), so
+no criterion compares them. Only QGSJET-II-04 is run; the other interaction models are not
+downloaded.
