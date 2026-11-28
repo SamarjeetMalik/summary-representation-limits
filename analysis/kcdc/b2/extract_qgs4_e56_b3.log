@@ -1,0 +1,18 @@
+window 5-6: 5218099 events in file, 1500000 drawn, 304 blocks of 20000 to read
+  block   20/304 at 380000
+  block   40/304 at 780000
+  block   60/304 at 1180000
+  block   80/304 at 1580000
+  block  100/304 at 1980000
+  block  120/304 at 2380000
+  block  140/304 at 2780000
+  block  160/304 at 3180000
+  block  180/304 at 3580000
+  block  200/304 at 3980000
+  block  220/304 at 4380000
+  block  240/304 at 4780000
+  block  260/304 at 5180000
+  block  280/304 at 5580000
+  block  300/304 at 5980000
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/data/kcdc/kcdc_station_dense_e56.npz (324 MB)
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/data/kcdc/kcdc_station_features_e56.npz: 1500000 events, 181 MB
