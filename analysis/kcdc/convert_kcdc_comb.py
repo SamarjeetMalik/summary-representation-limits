@@ -13,8 +13,12 @@ import numpy as np
 import uproot
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, 'data', 'kcdc', 'grande', 'COMBINED_Sim_qgs-4_5prim1.root')
-OUT = os.path.join(ROOT, 'data', 'kcdc', 'kcdc_kascade_comb.npz')
+# KCDC_GEN: unset = QGSJET-II-04; 'epos' = EPOS-LHC; 'sibyll' = SIBYLL-2.3d (KCDC's file names differ per model).
+GEN = os.environ.get('KCDC_GEN', '')
+SRC = os.path.join(ROOT, 'data', 'kcdc', 'grande', {'': 'COMBINED_Sim_qgs-4_5prim1.root',
+                                                    'epos': 'COMBINED_Sim_epos-LHC_5prim.root',
+                                                    'sibyll': 'COMBINED_Sim_sibyll-23d_5prim.root'}[GEN])
+OUT = os.path.join(ROOT, 'data', 'kcdc', 'kcdc_kascade_comb%s.npz' % ('_' + GEN if GEN else ''))
 COMB = ['Ne', 'Nmu', 'Age', 'Ze', 'Az', 'Xc', 'Yc', 'E']
 TRMC = ['TrEP', 'TrPP', 'TrNe', 'TrNm']
 

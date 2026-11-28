@@ -26,6 +26,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.environ.get('KCDC_GEN', '')
 NPZ = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'data', 'kcdc', 'kcdc_kascade_%s.npz' % (GEN or 'qgs4'))
 OUT = os.path.join(HERE, 'kcdc_energy_results%s.json' % ('_' + GEN if GEN else ''))
+# SHOWERKEY=full (exploratory check in PREREG_v3.md): identify showers by (TrEP, TrPP, TrNe, TrNm) instead of
+# (TrEP, TrPP); single-precision TrEP lets distinct showers share the shorter key. Written to its own file.
+FULLKEY = os.environ.get('SHOWERKEY') == 'full'
+if FULLKEY:
+    OUT = OUT.replace('.json', '_fullkey.json')
 NMAX, K, KQ, NB = 300000, 10, 40, 300
 rng = np.random.default_rng(0)
 
@@ -50,7 +55,8 @@ for lo in DECADES:
     zz = ze_all[ids].astype(float); cz = np.cos(np.radians(zz)); rc = np.hypot(xc, yc)
     F = lambda ne, nm: np.column_stack([ne, nm, nm - ne, age, zz, cz, xc, yc, rc])
     X9, XO = F(Ne, Nmu), F(c('TrNe'), c('TrNm'))
-    _, sh = np.unique(np.column_stack([D['TrEP'][ids], D['TrPP'][ids].astype(float)]), axis=0, return_inverse=True)
+    kcols = [D['TrEP'][ids], D['TrPP'][ids].astype(float)] + ([D['TrNe'][ids], D['TrNm'][ids]] if FULLKEY else [])
+    _, sh = np.unique(np.column_stack(kcols), axis=0, return_inverse=True)
     sh = sh.ravel(); us = np.random.default_rng(0).permutation(np.unique(sh))
     m = np.isin(sh, us[:int(.75 * len(us))]); tr, te = np.where(m)[0], np.where(~m)[0]; yt = y[te]
 
