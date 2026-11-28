@@ -75,3 +75,38 @@ paper's station table; its mean and standard deviation over the five seeds.
 
 Failures are reported. No encoder, seed or window is dropped after seeing results; a job that crashes
 is rerun once with the same settings, and a second crash is reported as missing.
+
+## B3. A stronger station model, or a strong negative
+
+Written 28 Nov 2026, before the data extraction and before any B3 training.
+
+**Question.** With everything the release offers and much more training data, how much of the oracle
+gap can the station signals close on QGSJET-II-04 in lgE ∈ [5,6]?
+
+**Model** (`ENCODER=gnnall` in `analysis/kcdc/run_kcdc_cnn.py`): the graph network of the paper,
+with node inputs e/γ deposit, muon deposit, arrival time, hit flag, position relative to the
+reconstructed core *and* absolute position, plus the nine summary features, trained as a
+zero-initialised correction to gradient boosting on the nine features (`MODES=residual`). Early
+stopping on a validation tenth of the training showers, as for the other large encoders. Three seeds
+(42, 43, 44).
+
+**Data.** A new uniform draw of 1,500,000 events from the QGSJET-II-04 release with lgE ∈ [5,6]
+(`KCDC_LGE=5-6 NWIN=1500000 extract_stations.py`), about 3.7 times the paper's 410,000-event sample,
+with the same shower-disjoint 75/25 split. σ_nine (gradient boosting on the nine features) and
+σ_oracle (gradient boosting on true sizes) are computed on the same test events with the protocol of
+`run_kcdc_floor.py`.
+
+**Null control, first.** The same model with station images permuted across events (`SHUFFLE=1`, one
+seed). It must close less than 1% of the variance gap; if not, the pipeline leaks and no B3 result
+counts until that is found and fixed.
+
+**Outcome bands (gap share of the three-seed ensemble).**
+
+- above 20%: the summary leaves substantial information that a stronger station model can use;
+- below 15%: a strong negative — with all station inputs and 3.7× the data, the station signals still
+  close well under a fifth of the gap, so the totals carry most of what the array measures for this
+  learner family;
+- 15–20%: inconclusive; reported as such.
+
+Either side of the bands is reported. Neither the bands nor the model are changed after seeing
+results; any other model tried afterwards is reported as exploratory.

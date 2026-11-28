@@ -50,7 +50,8 @@ OUT = os.path.join(HERE, ('kcdc_cnn_results%s.json' % SUF) if ENCODER == 'small'
 # B2 of PREREG_v3.md: OUTTAG writes to a separate file so earlier results are never overwritten
 OUTTAG = os.environ.get('OUTTAG', '')
 if OUTTAG:
-    OUT = os.path.join(HERE, 'b2', 'kcdc_%s_%s%s.json' % (OUTTAG, ENCODER, SUF or '_qgs4'))
+    OUT = os.path.join(HERE, OUTTAG, 'kcdc_%s_%s%s%s.json' % (OUTTAG, ENCODER, SUF or '_qgs4',
+                                                          '_null' if os.environ.get('SHUFFLE') == '1' else ''))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 EPOCHS, BS, NB = int(os.environ.get('EPOCHS', '20')), 512, 1000
@@ -98,6 +99,11 @@ tt = np.where(hit > 0, (tt - tmed[:, None]) / 50.0, 0).astype(np.float32)
 IMG = np.zeros((len(ids), 4, 16, 16), np.float32)
 for c_, arr in enumerate((e, mu, tt, hit)):
     IMG[:, c_, RC[:, 0], RC[:, 1]] = arr
+# B3 null control (PREREG_v3.md): station images permuted across events, so they carry no information
+# about the event; a correction on top of GB(nine) must then recover ~0% of the oracle gap.
+if os.environ.get('SHUFFLE') == '1':
+    IMG = IMG[np.random.default_rng(2027).permutation(len(IMG))]
+    print('  NULL CONTROL: station images permuted across events', flush=True)
 print('KASCADE measured image: %d events, train %d / test %d, device %s' % (len(ids), len(tr), len(te), DEV), flush=True)
 
 
@@ -196,9 +202,10 @@ class GNN(nn.Module):
     """A graph network over the 252 stations. Node input: e/gamma and muon deposit, arrival time, hit
     flag, and the station position relative to the reconstructed core (dx, dy, r, all in units of
     100 m). Four rounds of messages between 8 nearest neighbours, then attention pooling."""
-    def __init__(self, use_nine, dim=128, depth=4, core=True):
+    def __init__(self, use_nine, dim=128, depth=4, core=True, both=False):
         super().__init__()
         self.use_nine = use_nine
+        self.both = both                                 # B3: core-relative AND absolute positions
         self.core = core                                 # False: absolute positions (ablation)
         self.register_buffer('rc', torch.from_numpy(RC))
         self.register_buffer('pos', torch.from_numpy(POS / 100.0))
@@ -206,7 +213,7 @@ class GNN(nn.Module):
         rel = (POS[NBR] - POS[:, None, :]) / 100.0
         self.register_buffer('rel', torch.from_numpy(rel.astype(np.float32)).unsqueeze(0))
         self.register_buffer('mu', torch.from_numpy(SC_MU)); self.register_buffer('sd', torch.from_numpy(SC_SD))
-        self.emb = nn.Sequential(nn.Linear(7, dim), nn.ReLU(), nn.Linear(dim, dim))
+        self.emb = nn.Sequential(nn.Linear(10 if both else 7, dim), nn.ReLU(), nn.Linear(dim, dim))
         self.layers = nn.ModuleList([EdgeLayer(dim) for _ in range(depth)])
         self.att = nn.Linear(dim, 1)
         self.h = nn.Sequential(nn.Linear(2 * dim + (9 if use_nine else 0), 128), nn.ReLU(), nn.Linear(128, 1))
@@ -219,7 +226,11 @@ class GNN(nn.Module):
         if not self.core:
             core = torch.zeros_like(core)                                  # positions relative to array centre
         d = self.pos.unsqueeze(0) - core.unsqueeze(1)                      # (B, 252, 2)
-        h = self.emb(torch.cat([s, d, d.norm(dim=-1, keepdim=True)], -1))
+        f = [s, d, d.norm(dim=-1, keepdim=True)]
+        if self.both:
+            a = self.pos.unsqueeze(0).expand_as(d)
+            f += [a, a.norm(dim=-1, keepdim=True)]
+        h = self.emb(torch.cat(f, -1))
         for L in self.layers:
             h = L(h, self.nbr, self.rel)
         w = torch.softmax(self.att(h), 1)
@@ -228,7 +239,8 @@ class GNN(nn.Module):
 
 
 NETS = {'small': Net, 'resnet': ResNet, 'settx': SetTx, 'gnn': GNN,
-        'gnnabs': lambda use_nine: GNN(use_nine, core=False)}
+        'gnnabs': lambda use_nine: GNN(use_nine, core=False),
+        'gnnall': lambda use_nine: GNN(use_nine, both=True)}
 # The residual network was first trained with the CNN's recipe (AdamW 1e-3, cosine, no warm-up).
 # It did not generalise: image-only 0.153-0.156 at the final epoch, worse than the small CNN, and
 # the zero-initialised correction never left zero. A second attempt at 3e-4 with warm-up and
@@ -236,7 +248,7 @@ NETS = {'small': Net, 'resnet': ResNet, 'settx': SetTx, 'gnn': GNN,
 # (kcdc_cnn_resnet_lr1e-3.log, enc_resnet_v2.log). The larger encoders are therefore trained with
 # early stopping on a validation set: a tenth of the TRAINING showers is held out, the weights
 # with the best validation error are kept, and the test set plays no part in the choice.
-LR = float(os.environ.get('LR', {'small': 1e-3, 'resnet': 3e-4, 'settx': 5e-4, 'gnn': 5e-4, 'gnnabs': 5e-4}[ENCODER]))
+LR = float(os.environ.get('LR', {'small': 1e-3, 'resnet': 3e-4, 'settx': 5e-4, 'gnn': 5e-4, 'gnnabs': 5e-4, 'gnnall': 5e-4}[ENCODER]))
 WARMUP = ENCODER == 'resnet'
 EARLY = ENCODER != 'small'
 
@@ -319,7 +331,8 @@ def paired(a, b):
 R = {'encoder': ENCODER, 'n_params': int(sum(p.numel() for p in NETS[ENCODER](False).parameters())),
      'n_events': int(len(ids)), 'n_train': int(len(tr)), 'n_test': int(len(te)), 'epochs': EPOCHS,
      'gb_nine': round(float(e_nine.std()), 4), 'gb_engineered': round(float(e_eng.std()), 4), 'cnn': {}}
-for use_nine in (False, True):
+MODES = os.environ.get('MODES', 'image,residual').split(',')      # B3: MODES=residual
+for use_nine in [u for u, m in ((False, 'image'), (True, 'residual')) if m in MODES]:
     key = 'residual on GB(nine)' if use_nine else 'image only'
     es = [train(use_nine, s) for s in SEEDS]
     e_ens = np.mean(es, axis=0)
