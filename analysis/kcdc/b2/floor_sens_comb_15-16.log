@@ -1,0 +1,7 @@
+KASCADE: 300000 events, 74797 test queries
+zscore  controls [0.1001, 0.1492]  floor {'5': 0.1025, '10': 0.1027, '20': 0.1025, '50': 0.1028}
+robust  controls [0.0997, 0.1484]  floor {'5': 0.1027, '10': 0.1029, '20': 0.1024, '50': 0.1027}
+rank    controls [0.1013, 0.1507]  floor {'5': 0.1028, '10': 0.103, '20': 0.1032, '50': 0.1041}
+zscore-L1 controls [0.0997, 0.1506]  floor {'5': 0.1025, '10': 0.1027, '20': 0.1027, '50': 0.1027}
+{'gb_sigma': 0.1032, 'floor_test': 0.1027, 'floor_test_ci_shower': [0.1018, 0.1036], 'gb_excess_pct': 0.46, 'gb_excess_ci_shower': [-0.32, 1.28], 'six_coordinates': 0.1024, 'range': [0.1024, 0.1041]}
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/analysis/kcdc/kcdc_floor_sens_comb_d15-16.json

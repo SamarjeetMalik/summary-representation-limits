@@ -193,6 +193,28 @@ def compute():
                 for flat in ('', '1'):
                     run_env(os.path.join('kcdc', 'run_kcdc_fullrange.py'), ANA, {'KCDC_GEN': g, 'FLAT': flat},
                             'run_kcdc_fullrange %s%s (~15 min)' % (g or 'qgs4', ' flat' if flat else ''))
+        # B1 of PREREG_v3.md: calibration replicates for the floor interval (12 samples, ~1 h on 10 cores)
+        for g in ('', 'epos', 'sibyll'):
+            for dec in ('', '14-15', '15-16', '16-17'):
+                run_env(os.path.join('kcdc', 'run_kcdc_floor_calib.py'), ANA, {'KCDC_GEN': g, 'KCDC_DECADE': dec},
+                        'run_kcdc_floor_calib %s %s (~5 min)' % (g or 'qgs4', dec or 'stations'))
+        run(os.path.join('kcdc', 'calib_pool.py'), ANA, 'calib_pool (B1 gate)')
+        # B4 of PREREG_v3.md: the KASCADE-Grande COMBINED reconstruction, three interaction models
+        for g, f in (('', 'COMBINED_Sim_qgs-4_5prim1.root'), ('epos', 'COMBINED_Sim_epos-LHC_5prim.root'),
+                     ('sibyll', 'COMBINED_Sim_sibyll-23d_5prim.root')):
+            if os.path.exists(os.path.join(ROOT, 'data', 'kcdc', 'grande', f)):
+                cg = 'comb' + ('_' + g if g else '')
+                run_env(os.path.join('kcdc', 'convert_kcdc_comb.py'), ANA, {'KCDC_GEN': g}, 'convert_kcdc_comb %s' % (g or 'qgs4'))
+                run_env(os.path.join('kcdc', 'run_kcdc_energy.py'), ANA, {'KCDC_GEN': cg, 'DECADES': '15,16,17'},
+                        'run_kcdc_energy %s (~5 min)' % cg)
+                for dec in ('15-16', '16-17'):
+                    run_env(os.path.join('kcdc', 'run_kcdc_floor_sens.py'), ANA, {'KCDC_GEN': cg, 'KCDC_DECADE': dec},
+                            'run_kcdc_floor_sens %s %s (~3 min)' % (cg, dec))
+        # shower-grouping check (exploratory): exact shower keys on KASCADE 1e14-1e16 eV and on COMBINED QGSJET-II-04
+        run_env(os.path.join('kcdc', 'run_kcdc_energy.py'), ANA, {'SHOWERKEY': 'full', 'DECADES': '14,15'}, 'run_kcdc_energy full key')
+        if os.path.exists(os.path.join(ROOT, 'data', 'kcdc', 'kcdc_kascade_comb.npz')):
+            run_env(os.path.join('kcdc', 'run_kcdc_energy.py'), ANA, {'SHOWERKEY': 'full', 'KCDC_GEN': 'comb', 'DECADES': '15,16'},
+                    'run_kcdc_energy comb full key')
         if os.path.exists(os.path.join(ROOT, 'data', 'kcdc', 'kcdc_measured.npz')):
             run(os.path.join('kcdc', 'make_figure_inputs_epjc.py'), ANA, 'make_figure_inputs_epjc (~2 min)')
     else:
@@ -205,6 +227,9 @@ def tables():
               'make_tables_render.py', 'make_tables_journal.py', 'make_tables_tmlr.py',
               'make_tables_epjc.py', 'highlight_tables_epjc.py', 'dedupe_values.py'):
         run(s, ANA)
+    # macros for the v3 analyses (PREREG_v3.md): B1 calibration, B4 COMBINED, shower-grouping check
+    for s in ('calib_macros.py', 'make_comb_tables.py', 'make_key_macros.py'):
+        run(os.path.join('kcdc', s), ANA)
 
 
 def figures():

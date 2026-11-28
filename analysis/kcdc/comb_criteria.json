@@ -1,0 +1,20 @@
+{
+ "QGSJET-II-04": {
+  "R1": true,
+  "R2": true,
+  "R3": true,
+  "R1s": true
+ },
+ "EPOS-LHC": {
+  "R1": true,
+  "R2": true,
+  "R3": true,
+  "R1s": true
+ },
+ "SIBYLL-2.3d": {
+  "R1": true,
+  "R2": true,
+  "R3": true,
+  "R1s": false
+ }
+}
