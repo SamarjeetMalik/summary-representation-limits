@@ -1,0 +1,9 @@
+KASCADE epos 14-15: 300000 events, 75060 test queries
+true floors: {'F0': 0.14838, 'F1': 0.08903, 'F2': 0.22257, 'F3': 0.14838, 'F4': 0.14838}
+control (constant 0.10): 0.1011
+  F0: true 0.14838  mean estimate 0.14849 (+0.08%)
+  F1: true 0.08903  mean estimate 0.08985 (+0.93%)
+  F2: true 0.22257  mean estimate 0.22321 (+0.29%)
+  F3: true 0.14838  mean estimate 0.14917 (+0.53%)
+  F4: true 0.14838  mean estimate 0.14878 (+0.27%)
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/analysis/kcdc/calib/kcdc_floor_calib_epos_d14-15.json

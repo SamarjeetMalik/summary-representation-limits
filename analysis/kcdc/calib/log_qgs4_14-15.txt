@@ -1,0 +1,9 @@
+KASCADE qgs4 14-15: 300000 events, 74953 test queries
+true floors: {'F0': 0.14862, 'F1': 0.08917, 'F2': 0.22292, 'F3': 0.14862, 'F4': 0.14862}
+control (constant 0.10): 0.1013
+  F0: true 0.14862  mean estimate 0.14919 (+0.38%)
+  F1: true 0.08917  mean estimate 0.09033 (+1.30%)
+  F2: true 0.22292  mean estimate 0.22341 (+0.22%)
+  F3: true 0.14862  mean estimate 0.14920 (+0.39%)
+  F4: true 0.14862  mean estimate 0.14895 (+0.23%)
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/analysis/kcdc/calib/kcdc_floor_calib_d14-15.json

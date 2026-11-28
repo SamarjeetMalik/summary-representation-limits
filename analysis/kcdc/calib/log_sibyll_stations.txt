@@ -1,0 +1,9 @@
+KASCADE sibyll stations: 411954 events, 103001 test queries
+true floors: {'F0': 0.14959, 'F1': 0.08975, 'F2': 0.22438, 'F3': 0.14959, 'F4': 0.14959}
+control (constant 0.10): 0.0998
+  F0: true 0.14959  mean estimate 0.14990 (+0.21%)
+  F1: true 0.08975  mean estimate 0.09064 (+0.99%)
+  F2: true 0.22438  mean estimate 0.22464 (+0.11%)
+  F3: true 0.14959  mean estimate 0.15001 (+0.28%)
+  F4: true 0.14959  mean estimate 0.15003 (+0.29%)
+wrote /Users/samar/Downloads/Claude/GRAPES3_RepresentationLimits/analysis/kcdc/calib/kcdc_floor_calib_sibyll.json
