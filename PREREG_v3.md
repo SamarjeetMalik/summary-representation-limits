@@ -147,3 +147,18 @@ not interpreted.
 Absolute numbers are not expected to match KASCADE's (different array, different reconstruction), so
 no criterion compares them. Only QGSJET-II-04 is run; the other interaction models are not
 downloaded.
+
+### B4 addendum: estimator-sensitivity scan on COMBINED
+
+Written 28 Nov 2026, after the B4 result and before this scan. `run_kcdc_floor_sens.py` with
+`KCDC_GEN=comb` and `KCDC_DECADE` = 15-16 and 16-17: every floor-estimator setting used for KASCADE
+(neighbour range, scaling, metric, coordinates). Criterion R1s: boosting's excess over the estimate
+stays within ±2.2% (10^15–10^16 eV) and ±5% (10^16–10^17 eV) under **every** setting. Reported as met or
+not met, with the range over settings; no setting is dropped after the run.
+
+### Shower grouping check (exploratory, not a criterion)
+
+The pipeline groups events into showers by (TrEP, TrPP). Because TrEP is single precision, some distinct
+showers share a key. On KASCADE 10^14–10^15 eV (the most affected decade) and on COMBINED, the
+per-decade audit is rerun with the key (TrEP, TrPP, TrNe, TrNm), and the change in the floor estimate
+and in boosting's excess is reported. The paper's numbers are not replaced by this run.
