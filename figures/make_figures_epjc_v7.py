@@ -45,7 +45,19 @@ def load(name):
     return json.load(open(os.path.join(K, name)))
 
 
+# panel letters (EPJ C: figure parts are denoted (a), (b), ...), as indices into fig.axes in reading order
+LETTERS = {'fig_e0_events.pdf': [0, 2, 1, 3], 'fig_e0_lateral.pdf': [0, 1], 'fig_e1_decades.pdf': [0, 1],
+           'fig_e3_resolution.pdf': [0, 1, 2], 'fig12_kcdc_audit.pdf': [0, 1], 'fig_e4_stations.pdf': [0, 1],
+           'fig_e5_measured_hist.pdf': [0, 1, 2], 'fig_e2_measured.pdf': [0, 1], 'fig7_probe_map_cf.pdf': [0, 1],
+           'fig14_benchmark.pdf': [0, 1]}
+
+
 def save(fig, name):
+    from matplotlib.transforms import ScaledTranslation
+    for k, i in enumerate(LETTERS.get(name, [])):
+        ax_ = fig.axes[i]
+        ax_.text(0, 1, '(%s)' % 'abcd'[k], transform=ax_.transAxes + ScaledTranslation(-3 / 72, 3 / 72, fig.dpi_scale_trans),
+                 ha='right', va='bottom', fontsize=8.5, fontname=STEP)
     for a in fig.axes:
         if a.get_xscale() == 'linear' and a.get_xticks().size and not isinstance(a.xaxis.get_major_locator(), FixedLocator):
             a.xaxis.set_minor_locator(AutoMinorLocator())
@@ -108,7 +120,7 @@ def audit_flow():
 def events():
     ev = FI['events']; sx, sy = np.array(ev['station_x']), np.array(ev['station_y']); eq = np.array(F4['muon_equipped'], bool)
     fig = plt.figure(figsize=(4.7, 4.95))
-    gs = GridSpec(2, 2, hspace=.25, wspace=.08, left=.1, right=.99, top=.905, bottom=.15)
+    gs = GridSpec(2, 2, hspace=.33, wspace=.08, left=.1, right=.99, top=.88, bottom=.15)
     for c, (key, lab, cmap) in enumerate((('e', r'e/$\gamma$ detectors', 'viridis'), ('mu', 'muon detectors', 'viridis'))):
         vals = np.concatenate([np.log10(1 + np.maximum(np.array(ev[n][key]), 0)) for n in ('proton', 'iron')])
         norm = Normalize(0, vals.max())
@@ -126,10 +138,10 @@ def events():
             a.set_ylabel('$y$ (m)') if c == 0 else a.set_yticklabels([])
             a.set_xticklabels([]) if r == 0 else a.set_xlabel('$x$ (m)', labelpad=1)
             if r == 0:
-                a.text(.5, 1.17, lab, transform=a.transAxes, ha='center', fontname=BOLD, fontsize=8.5)
+                a.text(.5, 1.25, lab, transform=a.transAxes, ha='center', fontname=BOLD, fontsize=8.5)
             if c == 0:
                 t = r'%s:  $\log_{10}(E/\mathrm{eV})=%.2f$,  $\theta=%.1f^\circ$,  fit $\log_{10}N_e=%.2f$,  $\log_{10}N_\mu=%.2f$' % (nm.capitalize(), A['lgE_eV'], A['zenith'], A['Ne'], A['Nmu'])
-                a.text(1.04, 1.035, t, transform=a.transAxes, ha='center', fontsize=7.3)
+                a.text(1.04, 1.105, t, transform=a.transAxes, ha='center', fontsize=7.3)
             if r == 1:
                 cax = a.inset_axes([0, -.285, 1, .05]); cb = fig.colorbar(sc, cax=cax, orientation='horizontal'); cb.outline.set_linewidth(.4)
                 cb.set_label(r'$\log_{10}(1+\mathrm{deposit})$', labelpad=1.5); cb.ax.tick_params(labelsize=7, length=2)
@@ -400,7 +412,7 @@ def probe():
         ax_.plot(Q['true_energy']['phi'], Q['true_energy']['phi_M'], '*', color=INK, ms=6.5 * ms, zorder=4)
     draw(a); a.set_xlim(.58, 1.012); a.set_ylim(.68, 1.012); a.set_xlabel(r'$R^2_{\mathrm{deg}}(\phi)$: fitted parameters only'); a.set_ylabel(r'$R^2_{\mathrm{deg}}(\phi,M)$: with muons and zenith')
     a.add_patch(Rectangle((.83, .986), .174, .0145, fill=False, ec=MID, lw=.5, ls='-'))
-    a.text(.86, .966, 'enlarged at right', ha='center', fontsize=7, color=MID)
+    a.text(.86, .966, 'enlarged in (b)', ha='center', fontsize=7, color=MID)
     a.text(.79, .815, 'noise-like', fontsize=7, color=MID, rotation=45, rotation_mode='anchor', transform_rotates_text=True, ha='center', va='bottom')
     a.annotate('true energy', xy=(Q['true_energy']['phi'], Q['true_energy']['phi_M']), xytext=(.615, .77), fontsize=7, color=INK, arrowprops=dict(arrowstyle='-', lw=.4, color=MID))
     draw(z, 1.1); z.set_xlim(.83, 1.004); z.set_ylim(.986, 1.0006); z.set_xticks([.85, .9, .95, 1]); z.set_yticks([.99, .995, 1]); z.set_xlabel(r'$R^2_{\mathrm{deg}}(\phi)$'); z.set_ylabel(r'$R^2_{\mathrm{deg}}(\phi,M)$')
