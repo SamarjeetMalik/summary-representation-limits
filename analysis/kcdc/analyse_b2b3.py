@@ -13,7 +13,7 @@ TAB = sys.argv[1] if len(sys.argv) > 1 else os.path.join(K, '..', '..', 'tables'
 ENC = [('small', 'small CNN'), ('resnet', 'residual network'), ('settx', 'station transformer'),
        ('gnn', 'graph network')]
 GENS = [('qgs4', '', 'QGSJET-II-04'), ('epos', '_epos', 'EPOS-LHC'), ('sibyll', '_sibyll', 'SIBYLL-2.3d')]
-WIN = [('', '$5$--$6$'), ('_e67', '$6$--$7$')]
+WIN = [('', '$14$--$15$'), ('_e67', '$15$--$16$')]   # true log10(E/eV); files are GeV 5-6, 6-7
 
 
 def b2name(enc, g, w):
@@ -158,7 +158,7 @@ from seed noise}
 \\footnotesize\\setlength{\\tabcolsep}{4pt}
 \\begin{tabular}{llccccc}
 \\toprule
-model & $\\lg(E/\\mathrm{GeV})$ & small CNN & residual net & transformer & graph net & graph $\\neq$ small? \\\\
+model & $\\lg(E/\\mathrm{eV})$ & small CNN & residual net & transformer & graph net & graph $\\neq$ small? \\\\
 \\midrule
 %s
 \\bottomrule

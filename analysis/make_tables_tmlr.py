@@ -64,7 +64,7 @@ flo = [r'evaluation events as queries, neighbours from all other showers & $%s$ 
        r'all %s events (event-level interval) & $%s$ & $[%s,%s]$ \\'
        % (num(R['n_root']), f4(B['nine']['rms_floor']), f4(B['nine']['ci'][0]), f4(B['nine']['ci'][1]))]
 write('t_floor.tex', r"""\begin{table}[t]
-\centering
+\centering\footnotesize
 \caption{Estimators and floor estimates on the nine-feature summary, all scored on the same %s
 GRAPES-3 evaluation events. $\sigma$ is the standard deviation of $\hat y-y$ with $y=\lgE$. For
 the estimators the two columns are the two training protocols of section~\ref{sec:protocol}: the
@@ -84,7 +84,7 @@ resample showers, except in the last row.}
 \multicolumn{3}{l}{\emph{References}} \\
 %s
 \midrule
-\multicolumn{3}{l}{\emph{Estimated floor $\hat\sigma_{\mathrm{B}}$, nine features (Gamma test)} \hfill estimate \quad interval} \\
+\emph{Estimated floor $\hat\sigma_{\mathrm{B}}$, nine features (Gamma test)} & estimate & interval \\
 %s
 \bottomrule
 \end{tabular}
@@ -203,7 +203,7 @@ if 'synthetic' in R:
     body.append(r'\midrule')
     body.append(r'image rendered from $T$, CNN & $%s$ & --- & --- & $%s$ \\' % (f3(rw['T6']['true_floor']), f3(rn['cnn_rendered'])))
     write('t_synth.tex', r"""\begin{table}[t]
-\centering
+\centering\footnotesize
 \caption{The audit on a benchmark whose Bayes risks are known. For each representation: the true
 floor $\sqrt{\Rstar}$, the Gamma-test estimate with its relative error, and the root-mean-square
 error of the best learned estimator (gradient boosting or an MLP). The last row is a CNN on an
@@ -464,8 +464,8 @@ if os.path.exists(kfp) and encs:
                       p_ + 'ImgMin': f4(min(io)), p_ + 'ImgMax': f4(max(io)),
                       p_ + 'GapVar': '%.0f' % (100 * (s9_ ** 2 - np_mean(rs) ** 2) / (s9_ ** 2 - so_ ** 2))})
     write('t_encoders.tex', r'''\begin{table}[tb]
-\centering\small
-\caption{Encoders of the measured KASCADE image. ``Image only'' is the encoder alone;
+\centering\footnotesize
+\caption{Encoders of the simulated KASCADE station image. ``Image only'' is the encoder alone;
 ``correction'' is the encoder as a zero-initialised correction to gradient boosting on the nine
 features ($%s$). Mean and range over seeds (three for the CNN of section~\ref{sec:kascade}, two
 otherwise). The CNN is reported at a final epoch fixed in advance; the larger encoders are

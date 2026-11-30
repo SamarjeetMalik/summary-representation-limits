@@ -164,12 +164,12 @@ def decades():
         R = E[g]; x = [14.5 + j + (i - 1) * .11 for j in range(3)]; ex = [R[d]['gb_excess_pct'] for d in DEC[:3]]
         err = [[e - R[d]['gb_excess_ci'][0] for e, d in zip(ex, DEC)], [R[d]['gb_excess_ci'][1] - e for e, d in zip(ex, DEC)]]
         ax[0].errorbar(x, ex, yerr=err, fmt=mk, color=c, capsize=1.8, lw=.9, label=g)
-        q_ = R['17-18']; ax[0].text(17.5, 2.95 - i * 1.0, r'$%+.0f\,[%+.0f{,}%+.0f]$' % (q_['gb_excess_pct'], q_['gb_excess_ci'][0], q_['gb_excess_ci'][1]), color=c, ha='center', fontsize=7)
+        q_ = R['17-18']; ax[0].text(17.5, 3.95 - i * 1.5, '$%+.0f$\n$[{%+.0f},\\,{%+.0f}]$' % (q_['gb_excess_pct'], q_['gb_excess_ci'][0], q_['gb_excess_ci'][1]), color=c, ha='center', va='center', fontsize=6.6, linespacing=1.1)
         v = [R[d]['oracle_share_of_variance_pct'] for d in DEC]
         ax[1].plot([14.5, 15.5, 16.5], v[:3], marker=mk, color=c); ax[1].plot([16.5, 17.5], v[2:], marker=mk, color=c, ls=':', alpha=.7)
-    ax[0].axhline(0, color=MID, lw=.6, ls='--'); ax[0].set_ylim(-4.2, 6.2); ax[0].text(17.5, 4.65, 'data-limited\n(off scale, %)', ha='center', va='center', fontsize=7, color=MID)
+    ax[0].axhline(0, color=MID, lw=.6, ls='--'); ax[0].set_ylim(-4.2, 6.2); ax[0].text(17.5, 5.35, 'data-limited\n(off scale, %)', ha='center', va='center', fontsize=6.6, color=MID)
     ax[0].set_ylabel('boosting above floor estimate (%)'); ax[0].legend(loc='upper left')
-    ax[1].set_ylabel('error variance removed by\ntrue particle numbers (%)'); ax[1].set_ylim(0, 85); ax[1].text(17.5, 37, 'data-limited', ha='center', fontsize=7, color=MID)
+    ax[1].set_ylabel('error variance removed by\ntrue particle numbers (%)'); ax[1].set_ylim(0, 85); ax[1].text(17.5, 37, 'data-\nlimited', ha='center', fontsize=6.6, color=MID)
     for a in ax:
         a.set_xlim(14, 18); a.set_xticks([14, 15, 16, 17, 18]); a.set_xlabel(LGE + ', true'); a.axvspan(17, 18, color='#EFEFEF', lw=0, zorder=0)
     save(fig, 'fig_e1_decades.pdf')
@@ -178,7 +178,7 @@ def decades():
 def floorsens():
     fig, a = plt.subplots(figsize=(W, 2.3)); k = 0; centers = []; labels = []
     for ds, lab in (('', '$10^{14}{-}10^{15}$ eV\nstation sample'), ('_d14-15', '$10^{14}{-}10^{15}$ eV\nsecond random draw'),
-                    ('_d15-16', '$10^{15}{-}10^{16}$ eV\nsecond random draw'), ('_d16-17', '$10^{16}{-}10^{17}$ eV\nsame events as Fig. 4')):
+                    ('_d15-16', '$10^{15}{-}10^{16}$ eV\nsecond random draw'), ('_d16-17', '$10^{16}{-}10^{17}$ eV\ndecade sample')):
         start = k
         for g, s, mk, c in GENS:
             S = load('kcdc_floor_sens%s%s.json' % (s, ds)); lo, hi = S['gb_excess_range_pct']; p = S['gb_excess_pct']; ci = S['gb_excess_ci_shower']
@@ -218,7 +218,7 @@ def kcdc_audit():
     gs = GridSpec(1, 2, width_ratios=[.3, 1], wspace=.06, left=.665, right=.985, top=.91, bottom=.17)
     a = fig.add_subplot(g0[0]); L = F['ladder']; x = np.arange(len(L)); s = [r['sigma'] for r in L]
     a.plot(x, s, 'o-', color=BLUE); a.axhline(F['floor']['nine'], color=GREEN, ls='--', lw=.9)
-    a.text(-.25, F['floor']['nine'] + .0012, 'floor estimate, nine features: %.4f' % F['floor']['nine'], color=GREEN, fontsize=7, va='bottom')
+    a.text(-.25, F['floor']['nine'] - .0012, 'floor estimate, nine features: %.4f' % F['floor']['nine'], color=GREEN, fontsize=7, va='top')
     for i, v in enumerate(s):
         a.text(i + (.1 if i < 2 else .04 if i == 3 else 0), v + .0026, '%.4f' % v, ha='left' if i < 2 or i == 3 else 'center', fontsize=7)
     a.set_xticks(x); a.set_xticklabels(['four fit\nparameters', '+ zenith', '+ core\ndistance', '+ muon\nsize', '+ muon\nratio'], fontsize=7)
@@ -243,39 +243,42 @@ def kcdc_audit():
 
 
 def stations():
-    """Share of the oracle gap closed, as grouped horizontal bars: one panel per energy window."""
+    """Share of the oracle gap closed by four encoders (B2 of PREREG_v3.md, five seeds each) and by
+    hand-built station features, one panel per energy window. Bars: mean over seeds; dots: single seeds."""
+    B = json.load(open(os.path.join(K, 'b2b3_results.json')))['cells']
     def gap(g9, o, x):
         return 100 * (g9 ** 2 - x ** 2) / (g9 ** 2 - o ** 2)
-    reps = [('hand-built station features', 'eng', SKY), ('CNN on station image', 'cnn', BLUE), ('graph network', 'gnn', '#08306B')]
-    fig, axes = plt.subplots(1, 2, figsize=(W, 2.55), sharex=True, gridspec_kw=dict(wspace=.06))
+    reps = [('hand-built station features', 'eng', '#C6DBEF'), ('small CNN', 'small', '#9ECAE1'),
+            ('residual network', 'resnet', '#4292C6'), ('station transformer', 'settx', '#2171B5'),
+            ('graph network', 'gnn', '#08306B')]
+    gk = {'QGSJET-II-04': 'qgs4', 'EPOS-LHC': 'epos', 'SIBYLL-2.3d': 'sibyll'}
+    fig, axes = plt.subplots(1, 2, figsize=(W, 3.55), sharex=True, gridspec_kw=dict(wspace=.06))
     for ax, (wsuf, head) in zip(axes, (('', r'$10^{14}{-}10^{15}$ eV'), ('_e67', r'$10^{15}{-}10^{16}$ eV'))):
         yt = []; yl = []
-        for gi, (g, s, _, _) in enumerate(GENS):
-            Fr = load('kcdc_floor_results%s%s.json' % (s, wsuf)); Cr = load('kcdc_cnn_results%s%s.json' % (s, wsuf))
-            g9, o = Fr['oracle']['sigma_nine'], Fr['oracle']['sigma_true_sizes']
-            res = Cr['cnn']['residual on GB(nine)']
-            vals = {'eng': (gap(g9, o, Cr['gb_engineered']), []), 'cnn': (gap(g9, o, res['sigma_ensemble']), [gap(g9, o, v) for v in res['sigma_seeds']])}
-            gp = os.path.join(K, 'kcdc_cnn_gnn_results%s%s.json' % (s, wsuf))
-            if os.path.exists(gp):
-                rg = json.load(open(gp))['cnn']['residual on GB(nine)']; vals['gnn'] = (gap(g9, o, rg['sigma_ensemble']), [gap(g9, o, v) for v in rg['sigma_seeds']])
-            base = -gi * 4.0
-            for j, (lab, key, c) in enumerate(reps):
+        for gi, (g, s_, _, _) in enumerate(GENS):
+            c = B[gk[g] + wsuf]; g9, o = c['sigma_nine'], c['sigma_oracle']
+            fn = 'kcdc_b2_small_%s.json' % ('e67' if wsuf else 'qgs4') if gk[g] == 'qgs4' else 'kcdc_b2_small_%s%s.json' % (gk[g], wsuf)
+            eng = gap(g9, o, json.load(open(os.path.join(K, 'b2', 'results', fn)))['gb_engineered'])
+            base = -gi * 6.0
+            for j, (lab, key, col) in enumerate(reps):
                 y = base - j
-                if key in vals:
-                    v, sd = vals[key]
-                    ax.barh(y, v, height=.78, color=c, edgecolor='none', label=lab if gi == 0 else None)
-                    for q in sd:
-                        ax.plot(q, y, '|', color=('white' if key == 'gnn' else INK), ms=5, mew=.8)
-                    ax.text(v + .25, y, ('%.1f' % v) if wsuf == '' else ('%.0f' % v), va='center', fontsize=7)
-                else:
-                    ax.text(.25, y, 'not run', va='center', fontsize=7, color=MID)
-            yt.append(base - 1); yl.append(g)
+                v, seeds = (eng, []) if key == 'eng' else (c['enc'][key]['mean'], c['enc'][key]['shares'])
+                ax.barh(y, v, height=.78, color=col, edgecolor='none', label=lab if gi == 0 else None)
+                for k_, q in enumerate(seeds):
+                    yj = y + (k_ - 2) * .13                      # small vertical offset: equal shares would overprint
+                    if q < .05:                                  # collapsed to boosting: share 0
+                        ax.plot(.18, yj, 'x', ms=3.0, mew=.9, color=VERM, zorder=5)
+                    else:
+                        ax.plot(q, yj, 'o', ms=2.4, mew=.4, mfc=INK, mec='white', zorder=4)
+                ax.text(max(v, max(seeds) if seeds else v) + .45, y, '%.1f' % v, va='center', fontsize=6.8)
+            yt.append(base - 2); yl.append(g)
         ax.set_yticks(yt); ax.set_yticklabels(yl if ax is axes[0] else []); ax.tick_params(axis='y', length=0)
-        ax.set_title(head, fontname=BOLD); ax.set_xlim(0, 13.5); ax.set_ylim(-11.8, .8)
+        ax.set_title(head, fontname=BOLD); ax.set_xlim(-.45, 14.5); ax.set_ylim(-16.7, .8)
         ax.axvline(10, color=LIGHT, lw=.6, zorder=0); ax.set_xlabel('share of the gap to true sizes closed (%)')
     h, l = axes[0].get_legend_handles_labels()
-    h.append(Line2D([], [], color=INK, marker='|', lw=0, ms=5, label='single seeds')); l.append('single seeds')
-    fig.legend(h, l, loc='upper center', ncol=4, bbox_to_anchor=(.5, 1.06))
+    h += [Line2D([], [], marker='o', ms=2.6, mew=.45, mfc=INK, mec='white', lw=0), Line2D([], [], marker='x', ms=3.2, mew=.9, color=VERM, lw=0)]
+    l += ['single seed', 'seed whose correction stayed at zero']
+    fig.legend(h, l, loc='lower center', ncol=4, bbox_to_anchor=(.5, .945))
     save(fig, 'fig_e4_stations.pdf')
 
 
@@ -365,14 +368,15 @@ def gallery():
     lc = gammaln(4.5 - s) - math.log(2 * math.pi) - gammaln(s) - gammaln(4.5 - 2 * s); x = r / RM
     ln = np.log(Ne)[:, None, None] - 2 * math.log(RM) + lc[:, None, None] + (s[:, None, None] - 2) * np.log(x) + (s[:, None, None] - 4.5) * np.log1p(x)
     im = np.log10(1 + np.exp(ln))
+    VMAX = float(np.percentile(im, 99.0))                 # cap: the core pixels would otherwise darken the rest
     fig, ax = plt.subplots(1, 5, figsize=(W - .42, 1.32), gridspec_kw=dict(wspace=.05))
     for k, a in enumerate(ax):
-        h = a.imshow(im[k], cmap='viridis', vmin=0, vmax=im.max(), extent=[gx[0] - 4, gx[-1] + 4, gy[0] - 4, gy[-1] + 4], origin='lower')
+        h = a.imshow(im[k], cmap='viridis', vmin=0, vmax=VMAX, extent=[gx[0] - 4, gx[-1] + 4, gy[0] - 4, gy[-1] + 4], origin='lower')
         a.set_title('$s=%.2f$\n$\\log_{10}N_e=%.2f$' % (s[k], np.log10(Ne[k])), fontsize=7.2, linespacing=1.15); a.set_xticks([]); a.set_yticks([])
         for sp in a.spines.values():
             sp.set_visible(False)
     ax[0].plot([-88, -38], [-52, -52], color='white', lw=1.2); ax[0].text(-63, -46, '50 m', color='white', ha='center', va='bottom', fontsize=7)
-    cax = ax[-1].inset_axes([1.05, 0, .06, 1]); cb = fig.colorbar(h, cax=cax); cb.set_label(r'$\log_{10}(1+\rho)$', fontsize=7); cb.set_ticks([0, 1, 2]); cb.ax.tick_params(labelsize=6.8, length=2); cb.outline.set_linewidth(.4)
+    cax = ax[-1].inset_axes([1.05, 0, .06, 1]); cb = fig.colorbar(h, cax=cax, extend='max'); cb.set_label(r'$\log_{10}(1+\rho)$', fontsize=7); cb.set_ticks([t for t in (0, .5, 1, 1.5, 2) if t <= VMAX]); cb.ax.tick_params(labelsize=6.8, length=2); cb.outline.set_linewidth(.4)
     save(fig, 'fig4_gallery.pdf')
 
 

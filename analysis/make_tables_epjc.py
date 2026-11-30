@@ -74,9 +74,9 @@ for d in DEC:
         rows.append(r'\midrule')
 write('e_decades.tex', r'''\begin{table*}[tb]
 \centering\small
-\caption{The audit by decade of true primary energy on three hadronic-interaction models.
+\caption{Gradient boosting sits within about two per cent of the floor estimate in every interpreted decade, while the share of error variance tied to the reconstructed sizes falls from about $70\%%$ to about $25\%%$. The audit by decade of true primary energy on three hadronic-interaction models.
 Events are a uniform random sample of each release (at most $300{,}000$ per decade), split
-$75/25$ by CORSIKA shower. $\sigma$ is the standard deviation of the residual in $\lg(E/\mathrm{GeV})$
+$75/25$ by CORSIKA shower. $\sigma$ is the standard deviation of the residual in $\lg E$
 for gradient boosting on the nine reconstructed features (models trained within the decade); the floor estimate is the Gamma test with
 test events as queries and neighbours from other showers; the excess is that of gradient
 boosting over the floor estimate with a shower-bootstrap interval, which reflects shower sampling
@@ -144,7 +144,7 @@ $\lg(E/\mathrm{eV})$ & model & fit & + zenith & + muon size \\
 
 # ------------------------------------------------------------- per-station results, three models
 rows = []
-WIN = [('', '', r'$5$--$6$'), ('_e67', 'Hi', r'$6$--$7$')]       # windows of true log10(E/GeV)
+WIN = [('', '', r'$14$--$15$'), ('_e67', 'Hi', r'$15$--$16$')]   # windows of true log10(E/eV) (files: GeV 5-6, 6-7)
 for wsuf, wkey, wlab in WIN:
     if not all(os.path.exists(os.path.join(K, n % (s_ + wsuf))) for _, s_, _ in GENS
                for n in ('kcdc_floor_results%s.json', 'kcdc_cnn_results%s.json')):
@@ -161,7 +161,7 @@ for wsuf, wkey, wlab in WIN:
         img = C['cnn']['image only']['sigma_ensemble']
         ve = C['cnn']['residual on GB(nine)']['vs_engineered']
         rows.append(r'%s & %s & $%s$ & $%s$ & $%s$ & $%s$ & $%s$ & $%s$ & $%.1f\%%$ & $%.1f\%%$ & $%+.4f$ $[%+.4f,%+.4f]$ \\' % (
-            wlab if first else '', g.split('-')[0], num(F['n_test']), f4(F['plateau']['GradBoost']), f4(F['floor']['nine']), f4(so),
+            wlab if first else '', g, num(F['n_test']), f4(F['plateau']['GradBoost']), f4(F['floor']['nine']), f4(so),
             f4(allst['sigma']), f4(cnn), vshare(s9, so, C['gb_engineered']), vshare(s9, so, cnn),
             ve['delta'], ve['ci'][0], ve['ci'][1]))
         M.update({'ep%sStGB' % t: f4(F['plateau']['GradBoost']), 'ep%sStFloor' % t: f4(F['floor']['nine']),
@@ -177,9 +177,9 @@ for wsuf, wkey, wlab in WIN:
 rows = rows[:-1]
 write('e_stations.tex', r'''\begin{table*}[tb]
 \centering\small
-\caption{What simulated station-level observables add, on three hadronic-interaction models
-(for $\lg(E/\mathrm{GeV})\in[5,6]$ $2{,}400$ evenly spaced blocks of $200$ events from each
-release, about $410{,}000$ after the selection, for $[6,7]$ up to $400{,}000$ events drawn at random from that window; split by shower). Boosting and floor estimate on the nine reconstructed features; the
+\caption{Station-level observables improve on the nine features on every model, but close only about a tenth of the gap to the oracle. What simulated station-level observables add, on three hadronic-interaction models
+(for $\lg(E/\mathrm{eV})\in[14,15]$ $2{,}400$ evenly spaced blocks of $200$ events from each
+release, about $410{,}000$ after the selection, for $[15,16]$ up to $400{,}000$ events drawn at random from that window; split by shower). Boosting and floor estimate on the nine reconstructed features; the
 oracle with true sizes; boosting on the nine features plus all station features (radial
 e/$\gamma$ and muon profiles, hit counts, totals and timing spread); and a convolutional network on
 the simulated station image, trained as a correction to boosting (ensemble of three seeds). The last
@@ -188,11 +188,11 @@ network, and the network's change in $\sigma$ relative to the station features w
 shower-bootstrap interval. All $\sigma$ are standard deviations of the residual}
 \label{tab:stations}
 \footnotesize\setlength{\tabcolsep}{4pt}
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{llrcccccccc}
 \toprule
  & & & & floor & & + station & + image & \multicolumn{2}{c}{gap closed} & network $-$ features \\
-$\lg(E/\mathrm{GeV})$ & model & test & boosting & estimate & oracle & features & network & features & network & (paired interval) \\
+$\lg(E/\mathrm{eV})$ & model & test & boosting & estimate & oracle & features & network & features & network & (paired interval) \\
 \midrule
 %s
 \bottomrule
@@ -408,10 +408,10 @@ kd = [100 * abs(v['central half of age']['sigma_trained_within'] / v['central ha
 M['epKSelRetrainMax'] = '%.1f' % max(kd)
 
 # ------------------------------------------------------------- sensitivity of the floor estimate
-SAMP = [('st', '', r'$5$--$6$ (stations)'), ('14-15', '_d14-15', r'$14$--$15$'), ('15-16', '_d15-16', r'$15$--$16$'),
+SAMP = [('st', '', r'$14$--$15$ (stations)'), ('14-15', '_d14-15', r'$14$--$15$'), ('15-16', '_d15-16', r'$15$--$16$'),
         ('16-17', '_d16-17', r'$16$--$17$')]
 rows, rows2, rows3, SS, BMS = [], [], [], {}, {}
-SHORT = {'QGSJET-II-04': 'QGSJET', 'EPOS-LHC': 'EPOS', 'SIBYLL-2.3d': 'SIBYLL'}
+SHORT = {'QGSJET-II-04': 'QGSJET-II-04', 'EPOS-LHC': 'EPOS-LHC', 'SIBYLL-2.3d': 'SIBYLL-2.3d'}  # full names, as everywhere else
 for key, ds, lab_ in SAMP:
     first = True
     for g, s_, t in GENS:
@@ -459,7 +459,7 @@ as lower limits on the uncertainty}
 \begin{tabular}{llcccccc}
 \toprule
  & & & & \multicolumn{3}{c}{boosting above floor est. (\%%)} & bias of est. \\
-sample & model & boosting & floor est. (ref.) & ref. & interval & all settings & (benchmark, \%%) \\
+$\lg(E/\mathrm{eV})$ & model & boosting & floor est. (ref.) & ref. & interval & all settings & (benchmark, \%%) \\
 \midrule
 %s
 \bottomrule
@@ -467,10 +467,11 @@ sample & model & boosting & floor est. (ref.) & ref. & interval & all settings &
 \end{table*}
 
 \begin{table*}[tb]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
 \caption{Sensitivity of the floor estimate on KASCADE simulation, for the station-level sample
-($\lg(E/\mathrm{GeV})\in[5,6]$) and for each decade of true energy ($\lg(E/\mathrm{eV})$, an independent
-uniform sample of at most $300{,}000$ events). Reference setting: test events as queries,
+($\lg(E/\mathrm{eV})\in[14,15]$) and for each decade of true energy ($\lg(E/\mathrm{eV})$, a uniform sample of at most $300{,}000$
+events: a second random draw for the two lower decades, the events of table~\ref{tab:decades} for
+$[16,17]$). Reference setting: test events as queries,
 neighbours from other showers, standardised nine features, Euclidean metric, $K=10$; its interval
 resamples showers. The next columns vary one setting at a time: the neighbour range $K$, three
 feature scalings (standardised, robust, rank) at $K=10$, the Manhattan metric, and the six
@@ -480,7 +481,7 @@ regression function between neighbours}
 \label{tab:floorsens}
 \begin{tabular}{llcccccccc}
 \toprule
-sample & model & reference & shower interval & $K=5$--$50$ & 3 scalings & Manhattan & six coord. & direct 1-NN \\
+$\lg(E/\mathrm{eV})$ & model & reference & shower interval & $K=5$--$50$ & 3 scalings & Manhattan & six coord. & direct 1-NN \\
 \midrule
 %s
 \bottomrule
@@ -489,7 +490,7 @@ sample & model & reference & shower interval & $K=5$--$50$ & 3 scalings & Manhat
 """ % ('\n'.join(rows2[:-1]), '\n'.join(rows[:-1])))
     if BMS:
         write('e_floorbench.tex', r"""\begin{table*}[tb]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
 \caption{Accuracy of the floor estimate in the KASCADE geometry. For each sample the real nine
 features are kept and the target is replaced by $g(X)+s(X)\,\xi$, with $g$ and $s$ learned from the
 real target (gradient boosting for the conditional mean and for the squared residual) and $\xi$ standard
@@ -500,7 +501,7 @@ table~\ref{tab:floorsens}, and the coverage of the reference setting's 95\% show
 \begin{tabular}{llccccccccc}
 \toprule
  & & & \multicolumn{7}{c}{bias of the floor estimate (\%)} & coverage \\
-sample & model & true floor & reference & $K=5$--$50$ & robust & rank & Manhattan & six coord. & 1-NN & of interval \\
+$\lg(E/\mathrm{eV})$ & model & true floor & reference & $K=5$--$50$ & robust & rank & Manhattan & six coord. & 1-NN & of interval \\
 \midrule
 ROWS
 \bottomrule
@@ -600,7 +601,7 @@ if os.path.exists(mp):
     M['epMeasIncDiffMax'] = '%.3f' % max(abs(a - b) for a, b in inc.values())
     write('e_measured.tex', r"""\begin{table*}[tb]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{Measured KASCADE events against simulation, per decade of reconstructed energy, after the
+\caption{In every decade and on every model the measured mean muon size lies between the proton and iron simulations. Measured KASCADE events against simulation, per decade of reconstructed energy, after the
 common cuts (including $\log_{10}\Ne\ge%s$). Mean $\log_{10}N_\mu$ of the data and of each model for pure
 proton, the equal five-species mixture and pure iron, reweighted to a knee spectrum; and the
 Wasserstein-1 distance between the data's $\log_{10}N_\mu$ distribution and each. Data are a random

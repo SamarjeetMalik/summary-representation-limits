@@ -2,7 +2,7 @@
  "cells": {
   "qgs4": {
    "model": "QGSJET-II-04",
-   "window": "$5$--$6$",
+   "window": "$14$--$15$",
    "sigma_nine": 0.1485,
    "sigma_oracle": 0.0807,
    "enc": {
@@ -104,7 +104,7 @@
   },
   "qgs4_e67": {
    "model": "QGSJET-II-04",
-   "window": "$6$--$7$",
+   "window": "$15$--$16$",
    "sigma_nine": 0.0868,
    "sigma_oracle": 0.0642,
    "enc": {
@@ -206,7 +206,7 @@
   },
   "epos": {
    "model": "EPOS-LHC",
-   "window": "$5$--$6$",
+   "window": "$14$--$15$",
    "sigma_nine": 0.1484,
    "sigma_oracle": 0.0772,
    "enc": {
@@ -308,7 +308,7 @@
   },
   "epos_e67": {
    "model": "EPOS-LHC",
-   "window": "$6$--$7$",
+   "window": "$15$--$16$",
    "sigma_nine": 0.0853,
    "sigma_oracle": 0.0618,
    "enc": {
@@ -410,7 +410,7 @@
   },
   "sibyll": {
    "model": "SIBYLL-2.3d",
-   "window": "$5$--$6$",
+   "window": "$14$--$15$",
    "sigma_nine": 0.1495,
    "sigma_oracle": 0.0805,
    "enc": {
@@ -512,7 +512,7 @@
   },
   "sibyll_e67": {
    "model": "SIBYLL-2.3d",
-   "window": "$6$--$7$",
+   "window": "$15$--$16$",
    "sigma_nine": 0.0872,
    "sigma_oracle": 0.0638,
    "enc": {
