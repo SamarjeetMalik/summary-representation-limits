@@ -1,0 +1,119 @@
+{
+  "n_events": 1500000,
+  "n_showers": 1098974,
+  "n_train": 1125455,
+  "n_test": 374545,
+  "target_sd": 0.2625,
+  "plateau": {
+    "Ridge": 0.1624,
+    "RandomForest": 0.1481,
+    "GradBoost": 0.1473,
+    "MLP": 0.1476,
+    "kNN (k=50)": 0.15
+  },
+  "floor": {
+    "nine": 0.1475,
+    "controls": [
+      {
+        "true_sd": 0.1,
+        "est": 0.1001
+      },
+      {
+        "true_sd": 0.15,
+        "est": 0.1502
+      }
+    ],
+    "frac_with_other_shower_neighbours": 1.0,
+    "oracle": 0.0804
+  },
+  "ladder": [
+    {
+      "rung": "A",
+      "label": "four fit parameters",
+      "sigma": 0.2007
+    },
+    {
+      "rung": "B",
+      "label": "+ zenith angle",
+      "sigma": 0.1743,
+      "delta": -0.02633,
+      "delta_ci": [
+        -0.02668,
+        -0.02603
+      ]
+    },
+    {
+      "rung": "C",
+      "label": "+ core distance",
+      "sigma": 0.1743,
+      "delta": -2e-05,
+      "delta_ci": [
+        -4e-05,
+        -1e-05
+      ]
+    },
+    {
+      "rung": "D",
+      "label": "+ muon size",
+      "sigma": 0.1473,
+      "delta": -0.027,
+      "delta_ci": [
+        -0.02732,
+        -0.02669
+      ]
+    },
+    {
+      "rung": "E",
+      "label": "+ muon ratio (nine features)",
+      "sigma": 0.1473,
+      "delta": 2e-05,
+      "delta_ci": [
+        0.0,
+        4e-05
+      ]
+    }
+  ],
+  "oracle": {
+    "sigma_nine": 0.1473,
+    "sigma_true_sizes": 0.0806,
+    "gap": 0.0667
+  },
+  "intermediate": {
+    "radial e/gamma profile": {
+      "sigma": 0.1472,
+      "delta": -0.00018,
+      "ci": [
+        -0.00023,
+        -0.00013
+      ],
+      "gap_recovered_pct": 0.3
+    },
+    "radial muon profile": {
+      "sigma": 0.1444,
+      "delta": -0.00298,
+      "ci": [
+        -0.00309,
+        -0.00288
+      ],
+      "gap_recovered_pct": 4.5
+    },
+    "both radial profiles": {
+      "sigma": 0.1442,
+      "delta": -0.00317,
+      "ci": [
+        -0.00328,
+        -0.00305
+      ],
+      "gap_recovered_pct": 4.8
+    },
+    "profiles + counts, totals, timing": {
+      "sigma": 0.1426,
+      "delta": -0.00474,
+      "ci": [
+        -0.00488,
+        -0.0046
+      ],
+      "gap_recovered_pct": 7.1
+    }
+  }
+}

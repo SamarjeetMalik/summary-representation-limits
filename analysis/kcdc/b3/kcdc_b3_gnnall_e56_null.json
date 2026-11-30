@@ -1,0 +1,41 @@
+{
+  "encoder": "gnnall",
+  "n_params": 448386,
+  "n_events": 1500000,
+  "n_train": 1125455,
+  "n_test": 374545,
+  "epochs": 20,
+  "gb_nine": 0.1473,
+  "gb_engineered": 0.1426,
+  "cnn": {
+    "residual on GB(nine)": {
+      "vs_nine_single": [
+        {
+          "delta": -0.0,
+          "ci": [
+            -0.0,
+            0.0
+          ]
+        }
+      ],
+      "sigma_seeds": [
+        0.1473
+      ],
+      "sigma_ensemble": 0.1473,
+      "vs_nine": {
+        "delta": -0.0,
+        "ci": [
+          -0.0,
+          0.0
+        ]
+      },
+      "vs_engineered": {
+        "delta": 0.00474,
+        "ci": [
+          0.0046,
+          0.00488
+        ]
+      }
+    }
+  }
+}

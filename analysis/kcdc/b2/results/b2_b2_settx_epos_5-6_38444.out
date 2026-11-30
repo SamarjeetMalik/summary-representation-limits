@@ -1,0 +1,27 @@
+KASCADE measured image: 410595 events, train 307966 / test 102629, device cuda
+  out-of-fold base on training events: sigma 0.1479
+  GB nine 0.1484, GB engineered 0.1442
+  encoder settx: 1240193 parameters
+    early stopping: best validation epoch 20 of 20
+  CNN image only seed 42: sigma 0.1462 (2006s)
+    early stopping: best validation epoch 20 of 20
+  CNN image only seed 43: sigma 0.1457 (2004s)
+    early stopping: best validation epoch 20 of 20
+  CNN image only seed 44: sigma 0.1458 (2007s)
+    early stopping: best validation epoch 19 of 20
+  CNN image only seed 45: sigma 0.1463 (2007s)
+    early stopping: best validation epoch 19 of 20
+  CNN image only seed 46: sigma 0.1460 (2007s)
+  image only: seeds [0.1462, 0.1457, 0.1458, 0.1463, 0.146], ensemble 0.1455; vs nine {'delta': -0.00293, 'ci': [-0.00332, -0.00254]}; vs engineered {'delta': 0.00131, 'ci': [0.00101, 0.00162]}
+    early stopping: best validation epoch 20 of 20
+  CNN residual on GB(nine) seed 42: sigma 0.1437 (1995s)
+    early stopping: best validation epoch 20 of 20
+  CNN residual on GB(nine) seed 43: sigma 0.1438 (1987s)
+    early stopping: best validation epoch 20 of 20
+  CNN residual on GB(nine) seed 44: sigma 0.1436 (1998s)
+    early stopping: best validation epoch 19 of 20
+  CNN residual on GB(nine) seed 45: sigma 0.1437 (1998s)
+    early stopping: best validation epoch 15 of 20
+  CNN residual on GB(nine) seed 46: sigma 0.1437 (2007s)
+  residual on GB(nine): seeds [0.1437, 0.1438, 0.1436, 0.1437, 0.1437], ensemble 0.1433; vs nine {'delta': -0.00508, 'ci': [-0.00534, -0.00482]}; vs engineered {'delta': -0.00084, 'ci': [-0.00102, -0.00065]}
+wrote /scratch/samarjeet_malik/grapes3_tmlr/analysis/kcdc/b2/kcdc_b2_settx_epos.json

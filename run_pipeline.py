@@ -227,8 +227,9 @@ def tables():
               'make_tables_render.py', 'make_tables_journal.py', 'make_tables_tmlr.py',
               'make_tables_epjc.py', 'highlight_tables_epjc.py', 'dedupe_values.py'):
         run(s, ANA)
-    # macros for the v3 analyses (PREREG_v3.md): B1 calibration, B4 COMBINED, shower-grouping check
-    for s in ('calib_macros.py', 'make_comb_tables.py', 'make_key_macros.py'):
+    # macros for the v3 analyses (PREREG_v3.md): B1 calibration, B4 COMBINED, shower-grouping check,
+    # B2/B3 encoder repeats (their GPU training runs on Slurm: analysis/kcdc/b2/*.sbatch)
+    for s in ('calib_macros.py', 'make_comb_tables.py', 'make_key_macros.py', 'analyse_b2b3.py'):
         run(os.path.join('kcdc', s), ANA)
 
 

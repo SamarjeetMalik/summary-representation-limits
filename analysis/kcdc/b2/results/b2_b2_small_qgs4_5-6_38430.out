@@ -1,0 +1,17 @@
+KASCADE measured image: 409848 events, train 307365 / test 102483, device cuda
+  out-of-fold base on training events: sigma 0.1480
+  GB nine 0.1485, GB engineered 0.1438
+  encoder small: 203073 parameters
+  CNN image only seed 42: sigma 0.1481 (29s)
+  CNN image only seed 43: sigma 0.1475 (29s)
+  CNN image only seed 44: sigma 0.1472 (29s)
+  CNN image only seed 45: sigma 0.1469 (29s)
+  CNN image only seed 46: sigma 0.1475 (29s)
+  image only: seeds [0.1481, 0.1475, 0.1472, 0.1469, 0.1475], ensemble 0.1450; vs nine {'delta': -0.00349, 'ci': [-0.00387, -0.00309]}; vs engineered {'delta': 0.0012, 'ci': [0.0009, 0.00148]}
+  CNN residual on GB(nine) seed 42: sigma 0.1433 (29s)
+  CNN residual on GB(nine) seed 43: sigma 0.1433 (29s)
+  CNN residual on GB(nine) seed 44: sigma 0.1433 (29s)
+  CNN residual on GB(nine) seed 45: sigma 0.1432 (29s)
+  CNN residual on GB(nine) seed 46: sigma 0.1433 (29s)
+  residual on GB(nine): seeds [0.1433, 0.1433, 0.1433, 0.1432, 0.1433], ensemble 0.1429; vs nine {'delta': -0.00565, 'ci': [-0.00597, -0.00535]}; vs engineered {'delta': -0.00097, 'ci': [-0.00115, -0.00078]}
+wrote /scratch/samarjeet_malik/grapes3_tmlr/analysis/kcdc/b2/kcdc_b2_small_qgs4.json

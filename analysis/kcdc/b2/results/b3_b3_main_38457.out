@@ -1,0 +1,11 @@
+KASCADE measured image: 1500000 events, train 1125455 / test 374545, device cuda
+  out-of-fold base on training events: sigma 0.1477
+  GB nine 0.1473, GB engineered 0.1426
+    early stopping: best validation epoch 10 of 20
+  CNN residual on GB(nine) seed 42: sigma 0.1473 (5972s)
+    early stopping: best validation epoch 7 of 20
+  CNN residual on GB(nine) seed 43: sigma 0.1473 (5965s)
+    early stopping: best validation epoch 19 of 20
+  CNN residual on GB(nine) seed 44: sigma 0.1408 (6135s)
+  residual on GB(nine): seeds [0.1473, 0.1473, 0.1408], ensemble 0.1437; vs nine {'delta': -0.00369, 'ci': [-0.00374, -0.00364]}; vs engineered {'delta': 0.00106, 'ci': [0.00095, 0.00115]}
+wrote /scratch/samarjeet_malik/grapes3_tmlr/analysis/kcdc/b3/kcdc_b3_gnnall_e56.json
